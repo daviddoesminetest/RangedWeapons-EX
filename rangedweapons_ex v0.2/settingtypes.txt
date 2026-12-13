@@ -1,0 +1,91 @@
+[Projectiles]
+# (Determines how recyclable used ammo is)
+# === high ===
+#     on top of everything from moderate level
+#     lead left from bullet collisions and ejected casings
+#     can be picked up and reused for making more bullets.
+#     (not recommended for servers with heavy gun use)
+#
+# === moderate ===
+#     most arrows and throwable items can survive the impact
+#     and then be picked up and used again.             
+#
+# === low ===          
+#     only throwable tools, such as javelins, can survive impact and be reused.
+rw_ammo_recycling (Ammo Recycling Level) enum moderate high,moderate,low
+
+# determines how long a fired projectile can exist, before despawning.
+rw_proj_lifetime (Projectile Lifetime) int 10 3 60
+
+# determines how long collectible entities, left behind by projectiles, keep existing before despawning.
+rw_residue_lifetime (Projectile Residue Lifetime) int 120 5 
+
+# If enabled, guns using most non-tracer ammo will only cast a ray for hit detection and will not use an actual entity that raycasts every step.
+# That means you won't be able to see the actual projectile flying and any projectile functions that require an entity-based projectile will not work.
+# But this should greatly improve performance during heavy gun use.
+# Enabling this, while also disabling Tracer Rounds, might be a good idea if this mod is used on a big server
+rw_pure_rc_guns (Pure Raycast Gunshots) bool false
+
+[Visuals]
+# Makes gun recoil turn camera up and down.
+# (due to lack of good options for implementing camera movement
+# the movement will be kind of choppy and intervene with movement.
+# using this is not recommended.)
+rw_recoil_pitch (Recoil pitch [Experimental]) bool false
+
+# Displays gun icon and ammo counter on your screen, while holding a gun.
+rw_gun_hud (Gun HUD) bool true
+
+# (Determines where gun/ammo HUD is positioned)          
+rw_hud_disp_spot (Gun HUD display spot) enum bottom top,bottom
+
+# Displays gun's remaining ammo on it's inventory item.
+rw_ammo_disp (Gun Ammo Display) bool false
+
+# Briefly see an indicator around your crosshair, after your projectile successfully lands a hit
+rw_hitmarker (Hitmarker) bool true
+
+# If diabled, guns will just be displayed by wieldhand, instead of an entity, no gun wielditem will be attached to player's model
+# and player's model will not perform any of the custom RW EX hand animations when used
+rw_armanim (Arm Animations) bool true
+
+# if enabled, ejected casings will use particles instead of entities and if recycling level is high enough to make casings collectible
+# the casing item will just be added directly to inventory upon firing a gun.
+# Does not visually look as good as entity-based casings, but much less contributing to lag during heavy gun use.
+rw_particle_casings (Particle-based casings) bool false
+
+# if disabled, guns will not spawn muzzle flash particles when fired.
+rw_muzzle_flash (Muzzle flashes) bool true
+
+[Items]
+# If disabled, ranged weapons will not lose durability when used
+rw_use_durability (Use Durability) bool true
+
+# If disabled, ranged weapons will not be enchantable 
+# (enchanting in only possible with 'X Enchanting' mod and does not work with MCL enchanting yet) 
+rw_enchanting (Enchanting) bool true
+
+# If disabled, explosives that can destroy terrain, will not be loaded.
+rw_explosives (Destructive Explosives) bool true
+
+# If disabled, tracer variants of ammo will not be loaded
+rw_tracers (Tracer Rounds) bool true
+
+# If disabled, Anti-Gun block and all it's functionality will not be loaded.
+rw_antigun (Anti-Gun Block) bool true
+
+[permits]
+# If enabled, using guns will require a permit
+rw_permits (Enable Permits) bool false
+
+# determines what gun permit tier players have by default.
+# ========================================================
+# -2 : Player can not use any ranged weapon, nor a permit card.
+# -1 : Player can not use any ranged weapons, until either using a permit card or being given a permit tier by an admin, using '/gunpermit' command
+# 0 : same as '-1', but less negative? I guess...
+# 1 : players can use most non-gun, non-explosive ranged weapons
+# 2 : players can use pistols
+# 3 : players can use shotguns, automatic firearms and precision rifles.
+# 4 : players can use explosives
+# 5 : players can use power weapons
+rw_permitLV (Default Permit Tier) int 1 -2 10

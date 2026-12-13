@@ -1,0 +1,433 @@
+
+================================================================================================================================================================
+====== API Documentation is kinda Work In Progress... if you want to know how to do something with this system, not described here, just ask me on forums ======
+====== (Documenting is just too boring to work on -w- )                                                                                                   ======
+================================================================================================================================================================
+
+===============================
+=== EQUIPPING / UNEQUIPPING ===
+===============================
+	// When you select a ranged weapon, registered using 'Rangedweapons EX' system, 
+	// all important info of player's wielded weapon is put inside 'RWeapons_ex.LastWield[<player name>]' table
+	// 'RWeapons_ex.LastWield[<player name>] = {index = <weapon index>,item = <weapon name>,stats = table.copy_with_metatables(<weapon registered item>.ranged_capabilities)}'
+	// also, the'RWeapons_ex.CheckOnEquipWeapon(player,weaponItem)' function runs
+	// and if you were already holding a different weapon before switching to another, 'RWeapons_ex.CheckOnUnequipWeapon(player,RWeapons_ex.LastWield[pName].item)' runs as well.
+	// 'weaponItem' being the ItemStack of newly equipped weapon and 'RWeapons_ex.LastWield[<player name>].item' being the item name, saved from your last weapon.
+
+
+	// 'RWeapons_ex.CheckOnEquipWeapon' also triggers all functions in 'RWeapons_ex.OnEquipped' table, 
+	// which is useful if you want to make something happen when player equips a weapon.
+	// You can add your own equip functions, by just inserting them into the 'RWeapons_ex.OnEquipped' table, 
+	// with the arguments being (<player object>,<ItemStack>)
+	// And same goes for 'RWeapons_ex.CheckOnUnequipWeapon' with it's 'RWeapons_ex.OnUnequipped' table,
+	// just with arguments using only item name, rather than whole itemstack (<player object>,<Item Name>)
+	//// Example: [sending name of equipped and unequipped weapon in chat]
+	  
+		function RWeapons_ex.SendEquipWeaponName(player,wItem)
+			local pName = player:get_player_name()
+			local wName = wItem:get_name()
+			core.chat_send_player(pName,"Equipped: "..wName)
+		end
+		table.insert(RWeapons_ex.OnEquipped,RWeapons_ex.SendEquipWeaponName)
+
+		function RWeapons_ex.SendUnEquipWeaponName(player,wName)
+			local pName = player:get_player_name()
+			core.chat_send_player(pName,"Unequipped: "..wName)
+		end
+		table.insert(RWeapons_ex.OnUnequipped,RWeapons_ex.SendUnEquipWeaponName)
+
+	//// Example 2: [Increase weapon's damage by 100]
+	
+		function RWeapons_ex.AddWeaponDamage(player,wItem)
+			local pName = player:get_player_name()
+			local rCaps = RWeapons_ex.LastWield[pName].stats
+			local damageCaps = rCaps.damage or {fleshy = 0}
+			damageCaps.fleshy = damageCaps.fleshy + 100
+			rCaps.damage = damageCaps
+		end
+		table.insert(RWeapons_ex.OnEquipped,RWeapons_ex.AddWeaponDamage)
+collision
+	
+========================
+=== GLOBAL COLLISION ===
+========================
+	// you can define penetration resistance or a function that runs when projectile travels inside a node in 'RWeapons_ex.ColNodes' table
+	// and you can do the same for node groups in 'RWeapons_ex.ColNodeGroups' table	
+	// both of which can be found in 'rangedweapons_ex_api/global_collision.lua'
+
+	// use your node name or group name as in index for a table inside one of those tables and put your desired parameters inside it:
+	//// ['pen_resistance'. If not defined, defaults to 100. Reduces projectile's force on collison by set amount, divided by projectiles node penetration  multiplier]
+			-- node
+			pen_resistance = <number>
+			-- group
+			pen_resistance = {["default"]=<number>,[1]=<number>,[2]=<number>,[3]=<number>} 
+			// number index represents group value. 
+			// if the value of node's group is not present in the table, "default" value is used instead.
+	//// ['res_IsMult'. determines if resistance value is a multiplier. makes the collision deduct a force value, equal to (remaining force * pen_resistance) rather than flat number ]
+			res_IsMult = <bool>
+	//// ['OnProjInside'. runs every time the projectile's raycast is inside the indexed node or group ]
+			OnProjInside = function(pos,proj)
+				<something that happens in the function>
+			end
+
+	////// Example: [using the part inside 'RWeapons_ex.ColNodeGroups' that makes leaves emit leaf particles when hit by a projectile, for stone group]
+
+	RWeapons_ex.ColNodeGroups["stone"] = {
+		pen_resistance = {["default"]=0.04},
+		res_IsMult = true,
+		OnProjInside = function(pos,proj)
+		for i = 1,math.random(3,6) do
+			core.add_particle({
+				pos = pos,
+				velocity = {x=math.random(-15,15)/10, y=math.random(20,40)/10, z=math.random(-15,15)/10},
+         			acceleration = {x=math.random(-5,5)/10, y=math.random(-8,-16)/10, z=math.random(-5,5)/10},
+				expirationtime = math.random(2,4), 
+				size = math.random(6,9), 
+				collisiondetection = true,
+				collision_removal = false,
+				vertical = false,
+				texture = "rangedweapons_leaf.png",
+          			animation = {type="vertical_frames", aspect_w=8, aspect_h=8, length = 0.8,},
+				glow = 0,
+			})
+		end
+	end
+	}
+
+	// you can also put collision functions inside node, with arguments for (<position>,<projectile>)
+	// available ones are: [OnProjectileHit,OnProjectileEnter,OnProjectileExit]
+
+	/// OnProjectileHit - runs every time projectile collides with that node
+	/// OnProjectileEnter - runs when projectile enters that node from air or another node, while still having force left, but will not run again, if the projectile penetrates into another same node at different position
+	/// OnProjectileExit - runs when projectile exits that node into air or a different node
+
+	////// Example: [overriding 'default:stone' to send a message to whoever hits it with a projectile, when the projectile enters the stone node and when it leaves the stone nodes]
+	if core.registered_nodes["default:stone"] then
+	core.override_item("default:stone",{ 
+		OnProjectileHit = function(pos,proj) 
+			if proj.owner then
+			core.chat_send_player(proj.owner:get_player_name(),"stone hit") 
+			end
+		end,
+		OnProjectileEnter = function(pos,proj)
+			if proj.owner then
+			core.chat_send_player(proj.owner:get_player_name(),"stone entered") 
+			end
+		end,
+		OnProjectileExit = function(pos,proj)
+			if proj.owner then
+			core.chat_send_player(proj.owner:get_player_name(),"stone exited") 
+			end
+		end
+	})
+	end
+
+	// you can define penetration resistance or mob type in 'RWeapons_ex.ColMobs' table
+	//// ['pen_resistance'. If not defined, defaults to 100. Reduces projectile's force on collison by set amount, divided by projectiles mob penetration multiplier]
+	//// ['type'. determines mob's type, which is used to add damage increases to certain ammo against certain mobs]
+
+	////// Example: [making a werewolf from your mob mod harder to penetrate, while also giving it a 'lycan' type, so it takes more damage from silver bullets]
+		RWeapons_ex.ColMobs["my_mob_mod:werewolf"] = {pen_resistance = 200,type = "lycan"},
+
+
+=========================
+=== REGISTERING STUFF ===
+=========================
+
+	//// Register a gun
+
+RWeapons_ex.RegisterGun(<"mod_name:gun_name">,{
+	description = <string>, -- item's description
+
+	wield_scale = <{x=,y=,z=}>, -- item's wield_scale
+
+	wieldPos = <{x=,y=,z=}>, -- item's wield position for arm item, if 'Arm Animations' setting is enabled
+
+	wieldRot = <{x=,y=,z=}>, -- item's wield rotation for arm item, if 'Arm Animations' setting is enabled
+
+	gunType = <string>, -- gun's type. Adds type to gun's item definition, for whoever might need it for wahtever reason. Also adds '["rw_<gunType>"]=1' group to the item.
+
+	defaultOverlays = {["<name1>"]={img=<image>},["<name2>"]={img=<image>}...}, -- overlays textures onto gun's item image. might not make much sense now, but i'll need this for a feature in future. Also, if it has "mag" definition, the mag image will be removed reloads, until reaching reload part defined by 'rld_mag_stage'
+
+	FullAuto = <bool>, -- if true, gun shoots automatically while holding LMB,
+
+	AimOverlay = {IMG=<image>,scale=<number>,hideCrosshair=<bool>,hideArms=<bool>}, -- overlays an image on screen while crouching to aim. 'hideCrosshair' hides regular RW crosshair and 'hideArms' makes gun's model and visual arms invisible, if 'Arm Animations' setting is enabled.
+
+	inventory_image = <image>, -- image for the gun, that should include magazine and other overlays the gun should come with when freshly obtained.
+
+	init_image = <image>, -- image for the gun, that should have no magazine or other attachments included, if you want those to dynamically change from 'defaultOverlays'
+
+	IsSimpleGun = <bool>, -- if true, gun just takes ammo directly from inventory and does not need reloading.
+
+	groups = {[group1]=,[group2]=,...}, -- item groups for the gun
+
+	use_ammo_behind = <bool>, -- if enabled and your used ammo has 'BehindIMG' defined, its 'BehindIMG' will be added behind gun's image.
+
+	eject_casing = <bool>, -- if true, and gun's ammo has 'casing' defined, gun ejects the casing when fired.
+
+	IsSingleLoaded = <bool>, -- if true, gun is loaded with 1 bullet at a time instead of full magazine at once.
+
+	SingleLoadSound = {name=<sound>,gain=<gain>,dist=<max_hear_distance>}, -- sound that plays during single bullet load, if gun has 'IsSingleLoaded' set to true.
+
+	SingleLoadDelay = <number> -- determines how long it takes to load 1 bullet, if gun has 'IsSingleLoaded' set to true.
+
+	storeCasing = <bool>, --  if true, gun stores spent casings, to be ejected during reload.
+
+	OnMagEmpty = function(player,itemstack) <your function> end, -- function that happens when the gun runs out of ammo.
+
+	RW_anim = <RW Arm Anim Table>, -- arm animations that play while using the gun, if 'Arm Animations' setting is enabled.
+
+	PermitTier = <number>, -- required permit tier to use the gun, if 'Enable Permits' setting is enabled
+
+	mobility = <number>, -- gun's mobility. 100 by default. higher makes you faster and lighter, lower makes you heavier and slower. Going above 200 breaks the laws of physics and sends you on a tour through outer space. 
+
+	IgnoredNodes = {[<node name>] = <bool>}, -- projectiles will fly through nodes indexed there, as if they were air
+
+	cooldown = <number> -- time in seconds that must pass before the gun can be shot again after last shot,
+
+	accuracy = <number> -- at 100, bullet goes straight in the direction it was fired, and the lower the value, the further the bullet can stray away in a different direction,
+
+	armor_pen = {<armour group> = <number>...}, -- determines the percentage of target's armor that the bullet ignores
+
+	AmmoSave = <number>, -- determines the chance that bullet will not be consumed when the gun is fired
+
+	durability = <number>, -- determines how many shots the gun can fire before breaking,
+
+	pen_mult_mob = <number>, -- divides the amount of force the bullet looses when hitting an entity,
+
+	pen_mult_node = <number>, -- divides the amount of force the bullet looses when hitting a node,
+		
+	recoil = <number>, -- determines how inaccurate the gun temporarily gets, after being fired,
+
+	zoom = <number>, -- determines how much the zoom is multiplie while crouching to aim,
+
+	velocity = <number>, -- determines how fast the projectile flies,
+
+	damage = {<armour group> = <number>...}, -- determines how much damage to specific armor group, the projectile does,
+
+	forceLossMult = <number>, -- multiplies the force bullet looses during flight.
+
+	shootSound = {name=<sound>,gain=<gain>,dist=<max_hear_distance>}, -- sound that plays when the gun is fired.
+
+	unloadSound = {name=<sound>,gain=<gain>,dist=<max_hear_distance>}, -- sound that plays when the gun is unloaded.
+
+	MagDropProps = <{entity properties}>, -- overrides for dropped magazine entity properties.
+
+	DPS_gain = {<armour group> = <number>...}, -- determines how much damage to specific armor group the projectile gains, for each second it exists.
+
+	crit = <number>, -- chance to land a critical hit.
+
+	critMult = <number>, -- critical damage multiplier, added onto the regular crit damage multiplier value.
+
+	projMult = <number>, -- multiplies fired projectiles.
+
+	OnProjStep = {name = <string>, func = function(proj,dtime) <your function> end} -- "on_step" function attached to fired projectile.
+
+	IgnoreEnts = <bool>, -- prevents projectile from directly colliding with and damaging entities.
+
+	ShotEntInitProps = <{entity properties}>, -- overrides for fired projectile entity properties.
+
+	visual_size = <{x=,y=,z=}> -- overrides projectile's size,
+
+	NoVelocityStretch = <bool> -- if set to false, projectile visual does not stretch out based on projectile's velocity,
+
+	ColNodes = <{'ColNodes' definitions}>, -- Overrides 'RWeapons_ex.ColNodes' from 'rangedweapons_ex_api/global_collision.lua' for the projectile
+
+	ColNodeGroups = <{'ColNodeGroups' definitions}>, -- Overrides 'RWeapons_ex.ColNodeGroups' from 'rangedweapons_ex_api/global_collision.lua' for the projectile
+
+	NoDamage = <bool>, -- if set to 'true', projectile collides with entity and does everything else it's supposed to on collision, but does not directly deal damage
+
+	OnEntCol = function(pos,self,obj) <your function> end, -- function that runs when projectile collides with entity. Overrides same function from ammo, if ammo had it.
+		
+	OnForceDepleted = function(reason,proj) <your function> end, -- function that runs when projectile runs out of force. Overrides same function from ammo, if ammo had it.
+
+	RW_EX_sneakAccuracy_mult = <number>, -- divides inaccuracy by set amount, while crouching to aim
+
+	ammo = {[<item or group name>]={max=<number>,use=<number>} }, -- defines what ammo items/groups the gun can use. 'max' defines clip size and 'use' defines ammo amount use for one shot. having "" as ammo name, will make the gun shoot without need of actual ammo, if any other ammo is not defined or the player has none, and projectile's stats will purely depend on gun's stats.
+
+	rld_mag_stage = <number> -- determines at which stage from 'ReloadStages' the 'mag' overlay becomes visible on the gun,
+
+	CooldownStages = {{texture = <image>,delay = <number>,sound={name=<sound>,gain=<gain>,dist=<max_hear_distance>},casing=<bool>} , ...} -- defines gun's cooldown stages. If present, the gun will go through stages, similar to 'ReloadStages', during cooldown and change it's texture or do whatever else is defined in the stage table, 'texture' - gun's texture changes to defined image during this stage, 'delay' - determines how long the stage lasts, 'sound' - sound that plays on this stage, 'casing' - if set to 'true', gun ejects casing during that stage.
+ 
+	ReloadStages = {{texture = <image>,delay = <number>,sound={name=<sound>,gain=<gain>,dist=<max_hear_distance>}} , ...} -- defines gun's reload stages. If present, the gun will go through stages during reload and change it's texture or do whatever else is defined in the stage table, 'texture' - gun's texture changes to defined image during this stage, 'delay' - determines how long the stage lasts, 'sound' - sound that plays on this stage.
+
+	extra_desc = <string> --extra text that gets added at the end of gun's description
+
+	gun_icon = <image> --icon for the gun that will appear in gun HUD if 'Gun HUD' setting is enabled
+
+	crosshair = <image> --image for the gun's crosshair
+	
+})
+
+	//// Register a bow
+
+RWeapons_ex.RegisterBow(<"mod_name:bow_name">,{
+
+
+	description = <string>, -- item's description
+
+	wield_scale = <{x=,y=,z=}>, -- item's wield_scale
+
+	wieldPos = <{x=,y=,z=}>, -- item's wield position for arm item, if 'Arm Animations' setting is enabled
+
+	wieldRot = <{x=,y=,z=}>, -- item's wield rotation for arm item, if 'Arm Animations' setting is enabled
+
+	PermitTier = <number>, -- required permit tier to use the bow, if 'Enable Permits' setting is enabled
+
+	mobility = <number>, -- bow's mobility. 100 by default. higher makes you faster and lighter, lower makes you heavier and slower. Going above 200 breaks the laws of physics and sends you on a tour through outer space. 
+
+	IgnoredNodes = {[<node name>] = <bool>}, -- projectiles will fly through nodes indexed there, as if they were air
+
+	accuracy = <number> -- at 100, projectile goes straight in the direction it was fired, and the lower the value, the further the projectile can stray away in a different direction,
+
+	armor_pen = {<armour group> = <number>...}, -- determines the percentage of target's armor that the projectile ignores
+
+	AmmoSave = <number>, -- determines the chance that ammo will not be consumed when the gun is fired
+
+	durability = <number>, -- determines how many shots the bow can fire before breaking,
+
+	chargeTime = <number>, -- determines how long you need to hold LMB to fully charge the bow,
+
+	velocity = <number>, -- determines how fast the projectile flies,
+
+	damage = {<armour group> = <number>...}, -- determines how much damage to specific armor group, the projectile does,
+
+	shootSound = {name=<sound>,gain=<gain>,dist=<max_hear_distance>}, -- sound that plays when the bow is fired.
+
+	projMult = <number>, -- multiplies fired projectiles.
+
+	pen_mult_mob = <number>, -- divides the amount of force the projectiles looses when hitting an entity,
+
+	pen_mult_node = <number>, -- divides the amount of force the projectiles looses when hitting a node,
+
+	zoom = <number>, -- determines how much the zoom is multiplie while crouching to aim,
+
+	crit = <number>, -- chance to land a critical hit.
+
+	critMult = <number>, -- critical damage multiplier, added onto the regular crit damage multiplier value.
+
+	OnProjStep = {name = <string>, func = function(proj,dtime) <your function> end} -- "on_step" function attached to fired projectile.
+
+	IgnoreEnts = <bool>, -- prevents projectile from directly colliding with and damaging entities.
+
+	ColNodes = <{'ColNodes' definitions}>, -- Overrides 'RWeapons_ex.ColNodes' from 'rangedweapons_ex_api/global_collision.lua' for the projectile
+
+	ColNodeGroups = <{'ColNodeGroups' definitions}>, -- Overrides 'RWeapons_ex.ColNodeGroups' from 'rangedweapons_ex_api/global_collision.lua' for the projectile
+
+	NoDamage = <bool>, -- if set to 'true', projectile collides with entity and does everything else it's supposed to on collision, but does not directly deal damage
+
+	OnEntCol = function(pos,self,obj) <your function> end, -- function that runs when projectile collides with entity. Overrides same function from ammo, if ammo had it.
+		
+	OnForceDepleted = function(reason,proj) <your function> end, -- function that runs when projectile runs out of force. Overrides same function from ammo, if ammo had it.
+
+	bowType = <string> -- determines the type of bow: 'crossbow' - bow needs to be fully drawn to reload and used again after reloading to fire, 'auto' - bow fires automatically when fully loaded and instantly proceeds to load again. (if left undefined or defined as anything else, the bow will just work like a regular bow - hold LMB to charge, release LMB to fire, with projectile's force depending on how long the bow was charged)
+
+	ammo = {[<item or group name>]={use=<number>} }, -- defines what ammo items/groups the bow can use. 'use' defines ammo amount use for one shot. having "" as ammo name, will make the bow shoot without need of actual ammo, if any other ammo is not defined or the player has none, and projectile's stats will purely depend on gun's stats.
+
+	NoArrowOverlay = <bool>,--if true, arrow image is not overlayed on top of bow's image
+
+	ChargeStages = {<image1>,<image2>,...}, --defines the images bow switches between until fully charged
+
+	inventory_image = <image>, -- image for the bow
+
+	gun_icon = <image> --icon for the bow that will appear in gun HUD if 'Gun HUD' setting is enabled
+
+	crosshair = <image> --image for the gun's crosshair
+
+	extra_desc = <string> --extra text that gets added at the end of bow's description
+
+	RW_anim = <RW Arm Anim Table>, -- arm animations that play while using the gun, if 'Arm Animations' setting is enabled.
+
+	groups = {[group1]=,[group2]=,...}, -- item groups for the bow	
+})
+
+	//// Register ammo
+
+core.register_craftitem("your_mod:your_ammo", {
+	description = "Your Ammo",
+	wield_scale = {x=1.0,y=1.0,z=1.0},
+	inventory_image = "your_ammo.png",
+	casing = "rw_ex_realguns:long_casing", -- casing item, ejected if the ammo was fired using a gun
+	residue = "rw_ex_realguns:lead_blob 8", -- item left behind at the spot of projectile's collision
+	residueChance = 69, -- the chance that residue will actually be left behind
+	stack_max = 256,
+	ShotEntInitProps = {
+		visual = "mesh",
+		mesh = "rw_simple_bullet.obj",
+		glow = 2,
+		textures = {"rangedweapons_bulletshot.png"},
+	},
+	AmmoCaps = {
+		crit = 3, -- critical strike chance (will be combined with weapon's crit).
+		critMult = 0.25, -- critical damage multiplier, added onto current crit mult from default value and the weapon .
+		armor_pen = {fleshy=10}, -- percentage of and armor group that gets ignored.
+		damage = {fleshy=5,knockback = 7}, -- damage death by projectile.
+		velocity = 42, -- projectile's velocity.
+		forceLoss = 100, -- projectile's force loss rate during flight.
+		visual_size = {x=0.5, y=1.0, z= 1.0}, -- projectile's visual size (will override the one from weapon, if weapon had it).
+		pen_mult_mob = 1.6, -- divides the force lost when hitting an entity.
+		pen_mult_node = 1.25, -- divides the force lost when hitting a node.
+		OnForceDepleted = function(reason,proj) -- function that happens when projectile runs out of force.
+			RWeapons_ex.MakeExplosion(proj.object:get_pos(),{power=4,range=7,causer = proj.owner,damage = proj.ProjProps.damage})
+		end
+		OnStep = function(proj,dtime) -- on_step function added onto entity
+			if proj.lastpos then
+				core.add_particle({
+				pos = proj.lastpos,
+				expirationtime = 1.5,
+          			acceleration = {x=math.random(-10.0,10.0)/10, y=math.random(25.0,50.0)/10, z=math.random(-10.0,10.0)/10},
+				size = (1 * (proj.force/4))+6,
+				collisiondetection = true,
+				texture = "rangedweapons_boom_smokeball_rocket.png",
+     				animation = {type="vertical_frames", aspect_w=8, aspect_h=8, length = 1.55,},
+				glow = 7,
+				})
+			end
+		end,
+		ColNodes = { ["default:cobble"]={pen_resistance = 0.2,res_IsMult = true} }, -- 'RWeapons_ex.ColNodes' overrides
+		ColNodeGroups = { ["sand"]={pen_resistance = {["default"]=20}} }, -- 'RWeapons_ex.ColNodeGroups' overrides
+		IgnoredNodes = {["default:wood"]=true} -- nodes projectile just passes through.
+		dmgMobTypes = {["unholy"]={mult={fleshy=2}},["undead"]={mult={fleshy=1.5}},["lycan"]={mult={fleshy=3}}}, -- damage group multipliers for 'RWeapons_ex.ColMobs' mob types
+		projCount = 4, -- amount of projectiles produced in single shot from this ammo.
+		OnNodeCol = function(pos,self) end, -- Function that runs when projectile collides with a node
+		OnEntCol = function(pos,self,obj) end, -- Function that runs when projectile collides with an entity
+		forceSurvive = false, -- if true, projectile dosen't disappear when it runs out of force.
+		ricochet = { -- params for ricochetting off nodes
+			excludedGroups = {["rw_pass_proj"]=true,["water"]=true,["plant"]=true,["double_plant"]=true,["flora"]=true}, -- node groups passed through
+			excludedNodes = {["default:glass"]=true}, -- nodes passed through
+			forceLoss = 0.2, -- force lost on ricochet off node
+			mobForceLoss = 0.4  -- force lost on ricochet off entity
+		},
+		NoVelocityStretch = true -- projectile's visual will not stretch out based on velocity
+	},
+	groups = {["your_ammo_group"]=1}
+})
+
+	//// register throwable
+
+core.register_craftitem("your_mod:your_throwable", {
+	description = "Your Throwable",
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "your_throwable.png",
+	residue = "your_mod:your_throwable",
+	residueChance = 30,
+	residueLevel = 2, -- 'Ammo Recycling Level' setting requirement to leave behind residue (3-high,2-moderate,1-low)
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable, -- player's globalstep function. the default 'RWeapons_ex.MainStep_Throwable' handles crosshair size and other stuff
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8}, -- how much rotation is added every step, while the projectile flies
+	ranged_capabilities = {   -- // pretty much the same as ammo capabilities
+		chargeTime = 0.5, -- if 'chargeTime' is present, you will need to hold LMB to charge a throw, kind of like when using a bow.
+		damage = {fleshy=4,knockback = 5},
+		velocity = 50,
+		forceLoss = 150,
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "your_mod:your_throwable",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse, -- runs RW_EX throwing function when used
+	stack_max = 128,
+	groups = {["your_throwable_group"]=1}
+})

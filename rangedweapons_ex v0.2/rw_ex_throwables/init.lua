@@ -1,0 +1,5 @@
+local MP = core.get_modpath("rw_ex_throwables")
+dofile(MP.."/shurikens.lua")
+dofile(MP.."/other.lua")
+dofile(MP.."/grenades.lua")
+dofile(MP.."/crafting.lua")

@@ -1,0 +1,6 @@
+local MP = core.get_modpath("rw_ex_archery")
+dofile(MP.."/arrows.lua")
+dofile(MP.."/bows.lua")
+dofile(MP.."/crossbows.lua")
+dofile(MP.."/repeaters.lua")
+dofile(MP.."/crafting.lua")

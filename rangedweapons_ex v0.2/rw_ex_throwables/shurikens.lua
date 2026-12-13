@@ -1,0 +1,295 @@
+core.register_craftitem("rw_ex_throwables:wood_shuriken", {
+	description = "Wooden Shuriken",
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "rangedweapons_wood_shuriken.png",
+	residue = "rw_ex_throwables:wood_shuriken",
+	residueChance = 30,
+	residueLevel = 2,
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable,
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8},
+	ranged_capabilities = {
+		damage = {fleshy=2,knockback = 2},
+		crit = 4,
+		velocity = 30,
+		recoil = 30,
+		accuracy = 80,
+		cooldown = 0.20,
+		pen_mult_mob = 0.5,
+		pen_mult_node = 0.25,
+		forceLoss = 250,
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "rw_ex_throwables:wood_shuriken",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse,
+	stack_max = 128,
+	groups = {["rw_throwable"]=1}
+})
+
+core.register_craftitem("rw_ex_throwables:stone_shuriken", {
+	description = "Stone Shuriken",
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "rangedweapons_stone_shuriken.png",
+	residue = "rw_ex_throwables:stone_shuriken",
+	residueChance = 40,
+	residueLevel = 2,
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable,
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8},
+	ranged_capabilities = {
+		damage = {fleshy=4,knockback = 3},
+		crit = 5,
+		velocity = 20,
+		recoil = 40,
+		accuracy = 75,
+		cooldown = 0.25,
+		pen_mult_mob = 0.25,
+		pen_mult_node = 0.75,
+		forceLoss = 250,
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "rw_ex_throwables:stone_shuriken",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse,
+	stack_max = 128,
+	groups = {["rw_throwable"]=1}
+})
+
+core.register_craftitem("rw_ex_throwables:bronze_shuriken", {
+	description = "Bronze Shuriken",
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "rangedweapons_bronze_shuriken.png",
+	residue = "rw_ex_throwables:bronze_shuriken",
+	residueChance = 85,
+	residueLevel = 2,
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable,
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8},
+	ranged_capabilities = {
+		damage = {fleshy=6,knockback = 2},
+		crit = 8,
+		velocity = 35,
+		recoil = 30,
+		accuracy = 90,
+		cooldown = 0.15,
+		pen_mult_mob = 1.5,
+		pen_mult_node = 0.5,
+		forceLoss = 175,
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "rw_ex_throwables:bronze_shuriken",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse,
+	stack_max = 128,
+	groups = {["rw_throwable"]=1}
+})
+
+core.register_craftitem("rw_ex_throwables:steel_shuriken", {
+	description = "Steel Shuriken",
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "rangedweapons_steel_shuriken.png",
+	residue = "rw_ex_throwables:steel_shuriken",
+	residueChance = 90,
+	residueLevel = 2,
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable,
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8},
+	ranged_capabilities = {
+		damage = {fleshy=5,knockback = 1},
+		crit = 7,
+		velocity = 40,
+		recoil = 30,
+		accuracy = 90,
+		cooldown = 0.15,
+		pen_mult_mob = 2.0,
+		pen_mult_node = 0.5,
+		forceLoss = 150,
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "rw_ex_throwables:steel_shuriken",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse,
+	stack_max = 128,
+	groups = {["rw_throwable"]=1}
+})
+
+core.register_craftitem("rw_ex_throwables:gold_shuriken", {
+	description = "Golden Shuriken",
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "rangedweapons_gold_shuriken.png",
+	residue = "rw_ex_throwables:gold_shuriken",
+	residueChance = 75,
+	residueLevel = 2,
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable,
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8},
+	ranged_capabilities = {
+		damage = {fleshy=9,knockback = 3},
+		crit = 14,
+		velocity = 20,
+		recoil = 45,
+		accuracy = 70,
+		cooldown = 0.25,
+		pen_mult_mob = 1.75,
+		pen_mult_node = 0.9,
+		forceLoss = 225,
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "rw_ex_throwables:gold_shuriken",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse,
+	stack_max = 128,
+	groups = {["rw_throwable"]=1}
+})
+
+core.register_craftitem("rw_ex_throwables:mese_shuriken", {
+	description = "Mese Shuriken",
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "rangedweapons_mese_shuriken.png",
+	residue = "rw_ex_throwables:mese_shuriken",
+	residueChance = 96,
+	residueLevel = 2,
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable,
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8},
+	ranged_capabilities = {
+		damage = {fleshy=7,knockback = 1},
+		crit = 9,
+		velocity = 50,
+		recoil = 20,
+		accuracy = 95,
+		cooldown = 0.12,
+		pen_mult_mob = 2.5,
+		pen_mult_node = 0.75,
+		forceLoss = 125,
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "rw_ex_throwables:mese_shuriken",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse,
+	stack_max = 128,
+	groups = {["rw_throwable"]=1}
+})
+
+core.register_craftitem("rw_ex_throwables:diamond_shuriken", {
+	description = "Diamond Shuriken",
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "rangedweapons_diamond_shuriken.png",
+	residue = "rw_ex_throwables:diamond_shuriken",
+	residueChance = 98,
+	residueLevel = 2,
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable,
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8},
+	ranged_capabilities = {
+		damage = {fleshy=8,knockback = 1},
+		crit = 10,
+		velocity = 55,
+		recoil = 15,
+		accuracy = 96,
+		cooldown = 0.12,
+		pen_mult_mob = 3.0,
+		pen_mult_node = 1.0,
+		forceLoss = 100,
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "rw_ex_throwables:diamond_shuriken",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse,
+	stack_max = 128,
+	groups = {["rw_throwable"]=1}
+})
+
+if core.get_modpath("moreores") or core.get_modpath("xtraores_ex") then
+core.register_craftitem("rw_ex_throwables:mithril_shuriken", {
+	description = "Mithril Shuriken",
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "rangedweapons_mithril_shuriken.png",
+	residue = "rw_ex_throwables:mithril_shuriken",
+	residueChance = 99,
+	residueLevel = 2,
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable,
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8},
+	ranged_capabilities = {
+		damage = {fleshy=10,knockback = 1},
+		crit = 9,
+		velocity = 60,
+		recoil = 20,
+		accuracy = 95,
+		cooldown = 0.12,
+		pen_mult_mob = 2.5,
+		pen_mult_node = 0.75,
+		forceLoss = 90,
+		armor_pen = {fleshy=10},
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "rw_ex_throwables:mithril_shuriken",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse,
+	stack_max = 128,
+	groups = {["rw_throwable"]=1}
+})
+
+core.register_craftitem("rw_ex_throwables:silver_shuriken", {
+	description = "Silver Shuriken",
+	extra_desc = core.colorize("#aaffaa","Deals increased damage to unholy mobs.\nSlightly increased damage to undead mobs\nHighly increased damage to lycantropes."),
+	wield_scale = {x=0.75,y=0.75,z=0.5},
+	inventory_image = "rangedweapons_silver_shuriken.png",
+	residue = "rw_ex_throwables:silver_shuriken",
+	residueChance = 80,
+	residueLevel = 2,
+	Do_RW_EX_step = RWeapons_ex.MainStep_Throwable,
+	RW_EX_crosshair = "rangedweapons_crosshair.png",
+	RW_EX_sneakAccuracy_mult = 2,
+	RotDir = {x=0,y=0,z=-8},
+	ranged_capabilities = {
+		damage = {fleshy=4,knockback = 1},
+		dmgMobTypes = {["unholy"]={mult={fleshy=2}},["undead"]={mult={fleshy=1.5}},["lycan"]={mult={fleshy=3}}},
+		crit = 8,
+		velocity = 35,
+		recoil = 30,
+		accuracy = 88,
+		cooldown = 0.18,
+		pen_mult_mob = 1.75,
+		pen_mult_node = 0.4,
+		forceLoss = 165,
+		ShotEntInitProps = {
+			visual = "wielditem",
+			wield_item = "rw_ex_throwables:silver_shuriken",
+			visual_size = {x=0.33, y=0.33, z=0.33},
+		},
+	},
+	on_use = RWeapons_ex.YeetUse,
+	stack_max = 128,
+	groups = {["rw_throwable"]=1}
+})
+
+end
+
+

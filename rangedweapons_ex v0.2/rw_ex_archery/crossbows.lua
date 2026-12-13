@@ -1,0 +1,26 @@
+RWeapons_ex.RegisterBow("rw_ex_archery:crossbow",{
+	wield_scale = {x=1.5,y=1.5,z=1.25},
+	desc = "Crossbow",
+		crit = 12,
+		accuracy = 98,
+		chargeTime = 1.75,
+		velocity = 70,
+		damage = {fleshy=11,knockback = 10},
+		shootSound = {name="rw_bow"},
+		pen_mult_mob = 1.5,
+		pen_mult_node = 1.5,
+	inventory_image = "rangedweapons_crossbow.png",
+	durability = 388,
+	mobility = 90,
+	bowType = "crossbow",
+	wieldRot = {x=0, y=180, z=45},
+	ammo = {["group:arrow"]={use=1}},
+	RW_anim = RWeapons_ex.commonAnims["crossbow"],
+	ChargeStages = {
+		"rangedweapons_crossbow_ch_a.png",
+		"rangedweapons_crossbow_ch_b.png",	
+		"rangedweapons_crossbow_ch_c.png",
+	},
+	groups = {rw_crossbow = 1},
+})
+
